@@ -1,6 +1,6 @@
 ---
 // docs/specs/003-nosotros.md
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import hormaMolde from "../assets/nosotros/horma-molde-yeso.jpg";
 import patinadoraPodio from "../assets/nosotros/patinadora-podio-pista.jpg";
 import llegadaBerlin from "../assets/nosotros/llegada-maraton-berlin.jpg";
@@ -20,6 +20,9 @@ const carousel = [
   { img: patinadorColombia, alt: "Patinador de Colombia señalando en pista" },
   { img: collageTaller, alt: "Collage del equipo trabajando en el taller: puliendo, armando hormas, cortando materiales" },
 ];
+const carouselFull = await Promise.all(
+  carousel.map(async (item) => (await getImage({ src: item.img, width: 1600, quality: 75 })).src),
+);
 ---
 
 <section id="nosotros" class="nosotros">
@@ -45,8 +48,8 @@ const carousel = [
 
     <div class="carousel" role="group" aria-label="Fotos de MC Cargo Boots: taller y patinadores">
       {
-        carousel.map((item) => (
-          <figure class="carousel-item">
+        carousel.map((item, i) => (
+          <figure class="carousel-item" data-lightbox="nosotros" data-lb-src={carouselFull[i]} data-lb-alt={item.alt} tabindex="0" role="button">
             <div class="carousel-media">
               <Image src={item.img} alt={item.alt} widths={[320, 480, 640]} sizes="(min-width: 48rem) 16rem, 80vw" quality={65} />
             </div>
@@ -110,14 +113,29 @@ const carousel = [
     gap: 1rem;
     margin-top: 2.5rem;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
     padding-bottom: 0.5rem;
+    /* Sin barra deslizadora: se arrastra manteniendo el click (script abajo). */
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .carousel.dragging {
+    cursor: grabbing;
+  }
+
+  .carousel :global(img) {
+    -webkit-user-drag: none;
+    pointer-events: none;
   }
 
   .carousel-item {
     flex: 0 0 min(16rem, 80vw);
     margin: 0;
-    scroll-snap-align: start;
   }
 
   .carousel-media {
@@ -133,3 +151,47 @@ const carousel = [
     object-fit: cover;
   }
 </style>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>(".carousel");
+  if (carousel) {
+    let startX = 0;
+    let startScroll = 0;
+    let dragging = false;
+
+    carousel.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") return; // en táctil ya se desliza con el dedo
+      dragging = true;
+      startX = e.clientX;
+      startScroll = carousel.scrollLeft;
+      carousel.classList.add("dragging");
+      carousel.setPointerCapture(e.pointerId);
+    });
+    carousel.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      carousel.scrollLeft = startScroll - (e.clientX - startX);
+    });
+    let moved = 0;
+    carousel.addEventListener("pointermove", (e) => {
+      if (dragging) moved = Math.max(moved, Math.abs(e.clientX - startX));
+    });
+    // Si se arrastró, el click que sigue al soltar no debe abrir el visor.
+    carousel.addEventListener(
+      "click",
+      (e) => {
+        if (moved > 5) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+        moved = 0;
+      },
+      true,
+    );
+    const stop = () => {
+      dragging = false;
+      carousel.classList.remove("dragging");
+    };
+    carousel.addEventListener("pointerup", stop);
+    carousel.addEventListener("pointercancel", stop);
+  }
+</script>

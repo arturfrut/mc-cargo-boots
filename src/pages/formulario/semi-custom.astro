@@ -24,6 +24,11 @@ import modeloUltraLight from "../../assets/formularios/semicustom-modelo-ultrali
 import modeloUlPlus from "../../assets/formularios/semicustom-modelo-ulplus.png";
 import cartaClassic from "../../assets/formularios/semicustom-classic-carta-colores.png";
 import cartaUlPlus from "../../assets/formularios/semicustom-ulplus-carta-colores.png";
+import piesSuperiorJuntos from "../../assets/formularios/pies-superior-juntos.webp";
+import piesPosteriorJuntos from "../../assets/formularios/pies-posterior-juntos.webp";
+import piesLateralExt from "../../assets/formularios/pies-lateral-ext-derecho.webp";
+import piesLateralInt from "../../assets/formularios/pies-lateral-int-derecho.webp";
+import piesPosteriorDerecho from "../../assets/formularios/pies-posterior-derecho.webp";
 import fondoTapaEjemplo from "../../assets/formularios/semicustom-ulplus-fondo-tapa-ejemplo.png";
 
 const relatedForms = [
@@ -116,7 +121,14 @@ const bordadoHelp =
     <InstructionBlock
       title="Fotos de los pies"
       paragraphs={[
-        "Enviá fotos de los pies con estas vistas: superior pies juntos, posterior pies juntos, lateral exterior (una foto por pie), lateral interior (una foto por pie) y posterior (una foto por pie).",
+        "Enviá fotos de los pies con estas vistas: superior pies juntos, posterior pies juntos, lateral exterior (una foto por pie), lateral interior (una foto por pie) y posterior (una foto por pie). Fotos de ejemplo:",
+      ]}
+      images={[
+        { src: piesSuperiorJuntos, alt: "Ejemplo: vista superior pies juntos" },
+        { src: piesPosteriorJuntos, alt: "Ejemplo: vista posterior pies juntos" },
+        { src: piesLateralExt, alt: "Ejemplo: vista lateral exterior, pie derecho" },
+        { src: piesLateralInt, alt: "Ejemplo: vista lateral interior, pie derecho" },
+        { src: piesPosteriorDerecho, alt: "Ejemplo: vista posterior, pie derecho" },
       ]}
     />
     <FileField name="foto_superior_juntos" label="Vista superior pies juntos" required />

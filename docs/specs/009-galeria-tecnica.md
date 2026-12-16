@@ -7,12 +7,11 @@ contenido de servicio técnico — refuerza el posicionamiento técnico de la ma
 
 ## Contenido / datos
 
-- Carrusel mixto: fotos de detalle técnico (ej. las fotos "detalle-hebilla-cobre",
-  "detalle-talon-cobre", etc. de `catalog/catalogo.json` → `imagenes[].rol: "detalle"`) y clips
-  cortos que linkean a un video completo en YouTube.
-- Contenido de "servicio técnico": no hay texto fuente específico todavía — se arma con el cliente
-  (ej. reparaciones, ajustes, garantía — "Garantía" y "Servicios" ya aparecen como categorías del
-  sistema de íconos del manual, `brand/manual-de-marca.pdf` pág. 9).
+- Carrusel mixto: 8 fotos de detalle técnico (talones, suelas de carbono, refuerzos) elegidas de las
+  fotos reales del cliente (`src/assets/productos/<modelo>/`, lista en `TechnicalGallery.astro`; se abren
+  en el visor grande). Sin video: el cliente pidió quitar el recuadro de "video técnico" (dic 2026).
+  Las filas `rol: "detalle"` de `catalogo.json` apuntan a archivos que no existen y no se usan.
+- Sin bloque de "servicio técnico": el cliente pidió quitarlo (dic 2026).
 
 ## Reglas de marca aplicables
 
@@ -21,6 +20,4 @@ contenido de servicio técnico — refuerza el posicionamiento técnico de la ma
 
 ## Abierto / pendiente
 
-- **Bloqueante de contenido**: no hay videos de YouTube ni copy de "servicio técnico" en los
-  documentos fuente — pedir al cliente los links de video y el texto/alcance real del servicio técnico
-  (¿qué ofrecen? ¿reparación, mantenimiento, ajuste de horma?).
+- Nada bloqueante por ahora. Si el cliente consigue videos, se vuelve a sumar el clip al carrusel.

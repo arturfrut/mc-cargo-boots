@@ -1,0 +1,286 @@
+---
+// docs/personalizador/README.md — bota vectorial con zonas de color editables.
+// Recibe el SVG crudo (import ?raw). Las zonas son los elementos con data-zona="<id>"
+// (ids en src/lib/personalizador.ts); solo se ofrecen las que existen en el SVG.
+import { PALETA, ZONAS } from "../lib/personalizador";
+
+interface Props {
+  svg: string;
+  nombre: string;
+}
+const { svg, nombre } = Astro.props;
+
+const zonas = [...new Set([...svg.matchAll(/data-zona="([a-z]+)"/g)].map((m) => m[1]))]
+  .filter((id) => id in ZONAS)
+  .map((id) => ({ id, ...ZONAS[id] }));
+const porId = Object.fromEntries(PALETA.map((c) => [c.id, c]));
+// Fondo del botón: color plano, o mitad/mitad si la muestra tiene dos tonos.
+const fondoDe = (c?: { hex: string; hex2: string | null }) =>
+  !c ? "#bbb" : c.hex2 ? `linear-gradient(135deg, ${c.hex} 50%, ${c.hex2} 50%)` : c.hex;
+---
+
+<div class="pers" data-personalizador>
+  <div class="pers-stage" role="img" aria-label={`Vista de ${nombre} con colores personalizables`}>
+    <Fragment set:html={svg} />
+  </div>
+
+  <div class="pers-panel">
+    <p class="pers-titulo">Armá tu combinación</p>
+
+    <div class="pers-zonas" role="group" aria-label="Parte de la bota a pintar">
+      {
+        zonas.map((zona, i) => (
+          <button type="button" class="pers-zona" data-zona-btn={zona.id} data-inicial={zona.inicial} aria-pressed={i === 0 ? "true" : "false"}>
+            <span class="pers-dot" style={`--sw:${fondoDe(porId[zona.inicial])}`}></span>
+            <span class="pers-zona-nombre">{zona.label}</span>
+            <span class="pers-actual">{porId[zona.inicial]?.nombre}</span>
+            <span class="pers-badge" hidden={!porId[zona.inicial]?.badge}>{porId[zona.inicial]?.badge}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="pers-ayuda">Elegí la parte y después el color:</p>
+    <div class="pers-swatches" role="group" aria-label="Colores">
+      {
+        PALETA.map((color) => (
+          <button
+            type="button"
+            class:list={["pers-swatch", color.badge && "especial"]}
+            style={`--sw:${fondoDe(color)}`}
+            data-id={color.id}
+            data-hex={color.hex}
+            data-nombre={color.nombre}
+            data-badge={color.badge ?? ""}
+            title={color.badge ? `${color.nombre} · ${color.badge}` : color.nombre}
+            aria-label={color.badge ? `${color.nombre}, ${color.badge}` : color.nombre}
+            aria-pressed="false"
+          />
+        ))
+      }
+    </div>
+
+    <div class="pers-pie">
+      <button type="button" class="pers-reset" data-reset>Restablecer</button>
+      <p class="pers-nota">Vista ilustrativa: los colores definitivos se confirman con la carta de colores. El punto celeste marca acabados especiales (metalizado, texturado, flúor, charol).</p>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .pers {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--divider-subtle);
+    border-radius: 0.5rem;
+    background: var(--color-bg-surface);
+  }
+  @media (min-width: 40rem) {
+    .pers {
+      grid-template-columns: 1.4fr 1fr;
+      align-items: center;
+    }
+  }
+  .pers-stage svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Todas las zonas heredan el relleno que pone el JS; los hijos no deben tener fill propio. */
+  .pers-stage [data-zona] {
+    fill: var(--zona-fill, #bbb);
+    transition: fill 0.2s;
+  }
+  .pers-stage #sombras {
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .pers-stage #luces {
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  .pers-titulo {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .pers-zonas {
+    display: grid;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+  }
+  .pers-zona {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--divider-subtle);
+    border-radius: 0.4rem;
+    background: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pers-zona[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: var(--accent-tint-weak);
+  }
+  .pers-zona:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .pers-dot {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--sw);
+    box-shadow: 0 0 0 1px var(--divider-strong);
+  }
+  .pers-zona-nombre {
+    color: var(--color-text-secondary);
+  }
+  .pers-actual {
+    font-weight: 600;
+  }
+  .pers-badge {
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    color: var(--color-accent);
+  }
+  .pers-badge[hidden] {
+    display: none;
+  }
+  .pers-ayuda {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+  }
+  .pers-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding: 0.2rem;
+  }
+  .pers-swatch {
+    position: relative;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--sw);
+    box-shadow: 0 0 0 1px var(--divider-strong);
+    cursor: pointer;
+  }
+  /* Punto en la esquina: acabado especial (el nombre del acabado aparece como badge). */
+  .pers-swatch.especial::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    border: 1px solid var(--color-bg-surface);
+  }
+  .pers-swatch[aria-pressed="true"] {
+    border-color: var(--color-bg-surface);
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+  .pers-swatch:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .pers-pie {
+    margin-top: 1rem;
+  }
+  .pers-reset {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--color-accent);
+    font: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .pers-nota {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+  }
+</style>
+
+<script>
+  // Delegación + astro:page-load para seguir funcionando con las View Transitions.
+  function initPersonalizadores() {
+    document.querySelectorAll<HTMLElement>("[data-personalizador]").forEach((root) => {
+      if (root.dataset.listo) return;
+      root.dataset.listo = "1";
+
+      const botonesZona = [...root.querySelectorAll<HTMLElement>("[data-zona-btn]")];
+      const swatches = [...root.querySelectorAll<HTMLElement>(".pers-swatch")];
+      const elegido = new Map<string, HTMLElement>(); // zona -> swatch elegido
+
+      const zonaActiva = () => botonesZona.find((b) => b.getAttribute("aria-pressed") === "true");
+
+      const marcarSwatches = () => {
+        const zona = zonaActiva()?.dataset.zonaBtn;
+        swatches.forEach((s) => s.setAttribute("aria-pressed", zona && elegido.get(zona) === s ? "true" : "false"));
+      };
+
+      const pintar = (boton: HTMLElement, sw: HTMLElement) => {
+        const zona = boton.dataset.zonaBtn!;
+        elegido.set(zona, sw);
+        root
+          .querySelectorAll<SVGElement>(`[data-zona="${zona}"]`)
+          .forEach((el) => el.style.setProperty("--zona-fill", sw.dataset.hex!));
+        boton.querySelector<HTMLElement>(".pers-dot")?.style.setProperty("--sw", sw.style.getPropertyValue("--sw"));
+        const nombre = boton.querySelector(".pers-actual");
+        if (nombre) nombre.textContent = sw.dataset.nombre!;
+        const badge = boton.querySelector<HTMLElement>(".pers-badge");
+        if (badge) {
+          badge.textContent = sw.dataset.badge ?? "";
+          badge.hidden = !sw.dataset.badge;
+        }
+      };
+
+      const restablecer = () => {
+        botonesZona.forEach((b) => {
+          const sw = swatches.find((s) => s.dataset.id === b.dataset.inicial);
+          if (sw) pintar(b, sw);
+        });
+        marcarSwatches();
+      };
+
+      root.addEventListener("click", (e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest("[data-reset]")) return restablecer();
+        const zona = target.closest<HTMLElement>("[data-zona-btn]");
+        if (zona) {
+          botonesZona.forEach((b) => b.setAttribute("aria-pressed", b === zona ? "true" : "false"));
+          return marcarSwatches();
+        }
+        const sw = target.closest<HTMLElement>(".pers-swatch");
+        const activa = zonaActiva();
+        if (!sw || !activa) return;
+        pintar(activa, sw);
+        marcarSwatches();
+      });
+
+      restablecer();
+    });
+  }
+  document.addEventListener("astro:page-load", initPersonalizadores);
+</script>

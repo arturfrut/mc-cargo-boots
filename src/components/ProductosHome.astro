@@ -43,6 +43,7 @@ import { SISTEMAS } from "../lib/sistemas";
   }
 
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     border: 1px solid var(--accent-border); /* divisor turquesa fino, acento no relleno */
@@ -77,6 +78,19 @@ import { SISTEMAS } from "../lib/sistemas";
     color: var(--color-accent);
     text-decoration: none;
     border-bottom: 1px solid var(--color-accent);
+  }
+
+  /* Toda la card es clickeable: el link se estira sobre ella. */
+  .card-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--color-accent);
   }
 
 </style>

@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # Local Netlify folder
 .netlify
+
+# Fotos originales del Drive del cliente (pesadas; las optimizadas viven en src/assets)
+docs/catalog/media/drive/

@@ -5,7 +5,7 @@
   --color-bg-primary: #111111; /* dominante: fondos */
   --color-text-primary: #ffffff; /* textos principales */
   --color-accent: #00a0e3; /* CTAs, íconos, divisores — máx. ~20% de superficie */
-  --color-text-secondary: #b0b0b0; /* textos secundarios, specs */
+  --color-text-secondary: #ffffff; /* textos secundarios, specs */
 
   /* Tipografía: docs/brand/brand-guide.md §3 */
   --font-h1: "Righteous", sans-serif; /* TODO TEMPORAL: reemplazar por Blippo Black licenciada */

@@ -1,0 +1,250 @@
+---
+// Visor de fotos a pantalla grande con carrusel. Cualquier elemento con
+// data-lightbox="<grupo>" (más data-lb-src/data-lb-alt si es una foto, o solo
+// su contenido de texto si es un placeholder) abre el visor en su posición, y
+// desde ahí se navega por el resto del grupo. Delegación de eventos sobre
+// document para seguir funcionando con las View Transitions (ClientRouter).
+---
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Visor de fotos">
+  <button type="button" class="lb-close" aria-label="Cerrar">×</button>
+  <button type="button" class="lb-nav lb-prev" aria-label="Anterior">‹</button>
+  <div class="lb-stage"></div>
+  <button type="button" class="lb-nav lb-next" aria-label="Siguiente">›</button>
+  <div class="lb-thumbs"></div>
+</div>
+
+<style is:global>
+  .lb {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.92);
+  }
+  .lb[hidden] {
+    display: none;
+  }
+  .lb-stage {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    height: 100%;
+  }
+  .lb-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 0.35rem;
+  }
+  .lb-stage .lb-placeholder {
+    width: min(100%, 60rem);
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--divider-placeholder);
+    border-radius: 0.5rem;
+    background: var(--color-bg-surface);
+    color: #fff;
+    padding: 1rem;
+    text-align: center;
+  }
+  .lb button {
+    font-family: var(--font-body);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .lb button:hover,
+  .lb button:focus-visible {
+    background: var(--color-accent);
+    color: var(--color-bg-primary);
+  }
+  .lb-nav {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+  .lb-prev { grid-column: 1; grid-row: 1; }
+  .lb-next { grid-column: 3; grid-row: 1; }
+  .lb-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.6rem;
+    line-height: 1;
+    z-index: 1;
+  }
+  .lb-thumbs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    overflow-x: auto;
+    padding: 0.25rem 0;
+  }
+  .lb-thumbs[hidden] {
+    display: none;
+  }
+  .lb-thumbs button {
+    flex: 0 0 4.5rem;
+    height: 3.25rem;
+    padding: 0;
+    border-radius: 0.3rem;
+    overflow: hidden;
+    opacity: 0.55;
+    border: 2px solid transparent;
+    font-size: 0.7rem;
+  }
+  .lb-thumbs button[aria-current="true"] {
+    opacity: 1;
+    border-color: var(--color-accent);
+  }
+  .lb-thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  [data-lightbox] {
+    cursor: zoom-in;
+  }
+  @media (max-width: 40rem) {
+    .lb { grid-template-columns: 1fr; padding: 0.5rem; }
+    .lb-stage { grid-column: 1; }
+    .lb-prev, .lb-next { position: absolute; top: 50%; z-index: 1; }
+    .lb-prev { left: 0.5rem; }
+    .lb-next { right: 0.5rem; }
+  }
+</style>
+
+<script>
+  type Item = { src?: string; alt: string; text: string };
+
+  let items: Item[] = [];
+  let index = 0;
+  let lastFocus: HTMLElement | null = null;
+
+  const root = () => document.getElementById("lb") as HTMLElement | null;
+
+  function collect(group: string): { items: Item[]; els: HTMLElement[] } {
+    const els = Array.from(document.querySelectorAll<HTMLElement>(`[data-lightbox="${group}"]`));
+    return {
+      els,
+      items: els.map((el) => ({
+        src: el.dataset.lbSrc,
+        alt: el.dataset.lbAlt ?? "",
+        text: el.textContent?.trim() ?? "",
+      })),
+    };
+  }
+
+  function show(i: number) {
+    const lb = root();
+    if (!lb || items.length === 0) return;
+    index = (i + items.length) % items.length;
+    const item = items[index];
+    const stage = lb.querySelector(".lb-stage")!;
+    stage.replaceChildren();
+    if (item.src) {
+      const img = document.createElement("img");
+      img.src = item.src;
+      img.alt = item.alt;
+      stage.append(img);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "lb-placeholder";
+      ph.textContent = item.text;
+      stage.append(ph);
+    }
+    lb.querySelectorAll<HTMLElement>(".lb-thumbs button").forEach((b, n) => {
+      b.setAttribute("aria-current", String(n === index));
+      if (n === index) b.scrollIntoView({ block: "nearest", inline: "center" });
+    });
+    const multi = items.length > 1;
+    lb.querySelector<HTMLElement>(".lb-prev")!.hidden = !multi;
+    lb.querySelector<HTMLElement>(".lb-next")!.hidden = !multi;
+  }
+
+  function open(group: string, el: HTMLElement) {
+    const lb = root();
+    if (!lb) return;
+    const c = collect(group);
+    items = c.items;
+    lastFocus = el;
+    const thumbs = lb.querySelector<HTMLElement>(".lb-thumbs")!;
+    thumbs.replaceChildren();
+    items.forEach((item, n) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", `Foto ${n + 1}`);
+      if (item.src) {
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = "";
+        b.append(img);
+      } else {
+        b.textContent = String(n + 1);
+      }
+      b.addEventListener("click", () => show(n));
+      thumbs.append(b);
+    });
+    thumbs.hidden = items.length < 2;
+    lb.hidden = false;
+    document.body.style.overflow = "hidden";
+    show(c.els.indexOf(el));
+    lb.querySelector<HTMLElement>(".lb-close")!.focus();
+  }
+
+  function close() {
+    const lb = root();
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    document.body.style.overflow = "";
+    lastFocus?.focus?.();
+  }
+
+  document.addEventListener("click", (e) => {
+    const target = e.target as HTMLElement;
+    const lb = root();
+    if (lb && !lb.hidden) {
+      if (target.closest(".lb-close") || target === lb || target.classList.contains("lb-stage")) close();
+      else if (target.closest(".lb-prev")) show(index - 1);
+      else if (target.closest(".lb-next")) show(index + 1);
+      return;
+    }
+    const el = target.closest<HTMLElement>("[data-lightbox]");
+    if (el) open(el.dataset.lightbox!, el);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const lb = root();
+    if (!lb || lb.hidden) {
+      const el = document.activeElement as HTMLElement | null;
+      if (el?.dataset?.lightbox && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        open(el.dataset.lightbox, el);
+      }
+      return;
+    }
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft") show(index - 1);
+    else if (e.key === "ArrowRight") show(index + 1);
+  });
+
+  document.addEventListener("astro:before-swap", close);
+</script>

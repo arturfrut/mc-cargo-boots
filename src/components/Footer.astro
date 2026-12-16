@@ -1,7 +1,5 @@
 ---
 import {
-  CONTACT_EMAIL,
-  FACEBOOK_HANDLE,
   INSTAGRAM_HANDLE,
   WHATSAPP_GENERIC_MESSAGE,
   whatsappHref,
@@ -39,12 +37,8 @@ const year = new Date().getFullYear();
     <div class="footer-contact">
       <!-- WhatsApp y mail son mocks explícitos (docs/specs/008-contacto.md); IG/FB ya son reales -->
       <a href={whatsappHref(baseMessage)} data-whatsapp-msg={baseMessage} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       <a href={`https://instagram.com/${INSTAGRAM_HANDLE}`} target="_blank" rel="noopener noreferrer">
         @{INSTAGRAM_HANDLE}
-      </a>
-      <a href={`https://facebook.com/${FACEBOOK_HANDLE}`} target="_blank" rel="noopener noreferrer">
-        Facebook
       </a>
     </div>
   </div>

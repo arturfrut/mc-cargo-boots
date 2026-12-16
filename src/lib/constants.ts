@@ -2,9 +2,9 @@
 // (hero, contacto, producto-detalle). Ver docs/specs/001-layout-shell.md,
 // docs/specs/002-hero.md, docs/specs/008-contacto.md.
 
-// TODO: reemplazar por el número real de WhatsApp del cliente antes de publicar
-// (mock explícitamente autorizado por docs/specs/008-contacto.md).
-export const WHATSAPP_NUMBER = "5491100000000";
+// Número real del cliente (Mar del Plata): 54 = Argentina, 9 = móvil, 223 = área, 6973923.
+// Formato wa.me: solo dígitos, sin "+" ni "15".
+export const WHATSAPP_NUMBER = "5492236973923";
 
 // Mensajes base por idioma (sin el sufijo de región — eso lo agrega
 // docs/lib/region.ts en el cliente una vez resuelta la región, ver
@@ -31,9 +31,7 @@ export function whatsappProductMessage(nombreModelo: string): string {
   return `Hola, quiero preguntar por el modelo ${nombreModelo}.`;
 }
 
-// TODO: reemplazar por el mail real del cliente antes de publicar (pendiente,
-// no está en ningún documento fuente todavía — ver docs/specs/008-contacto.md).
-export const CONTACT_EMAIL = "contacto@marketingkai.ok";
+// Mail de contacto: el cliente pidió no mostrarlo todavía. Cuando lo den, agregarlo acá.
 
 // Reales, ya confirmados en docs/catalog/catalogo.json → meta.redes_sociales.
 export const INSTAGRAM_HANDLE = "mccargoboots";

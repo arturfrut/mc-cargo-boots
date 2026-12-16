@@ -17,7 +17,6 @@ import ancho1 from "../../assets/formularios/semicustom-ancho-01.png";
 import ancho2 from "../../assets/formularios/semicustom-ancho-02.png";
 import instr1 from "../../assets/formularios/semicustom-instrumento-01.png";
 import instr2 from "../../assets/formularios/semicustom-instrumento-02.png";
-import modeloV3 from "../../assets/formularios/estandar-modelo-v3.png";
 import modeloF4 from "../../assets/formularios/estandar-modelo-f4.png";
 import modeloNucleo from "../../assets/formularios/estandar-modelo-nucleo.png";
 import modeloClassic from "../../assets/formularios/estandar-modelo-classic.png";
@@ -27,17 +26,6 @@ import f4Colores from "../../assets/formularios/estandar-f4-colores.png";
 const relatedForms = [
   { href: "/formulario/sobrehueso-calcaneo", label: "sobrehueso calcáneo" },
   { href: "/formulario/sobrehueso-escafoides", label: "sobrehueso escafoides" },
-];
-
-const V3_COLORS = [
-  "Base negra con rosa",
-  "Base negra con azul",
-  "Base negra con blanco",
-  "Toda negra",
-  "Base blanca con rosa",
-  "Base blanca con azul",
-  "Base blanca con negro",
-  "Toda blanca",
 ];
 
 const F4_COLORS = [
@@ -130,12 +118,6 @@ const F4_COLORS = [
       legend="Modelo elegido"
       options={[
         {
-          value: "v3",
-          label: "V3 Plus",
-          description: "Ideal como primera bota profesional de competición. Altura media a alta y excelente soporte de tobillo. Cierre final con velcro.",
-          image: modeloV3,
-        },
-        {
           value: "f4",
           label: "F4",
           description: "Ideal como primera bota profesional de competición. Alta calidad en refuerzos internos. Cierre final con hebilla.",
@@ -160,15 +142,6 @@ const F4_COLORS = [
           image: modeloUltraLight,
         },
       ]}
-    />
-  </Step>
-
-  <Step id="3-v3" title="Colores — V3 Plus">
-    <RadioGroup
-      name="colores_v3"
-      legend="Colores elegidos"
-      required={false}
-      options={V3_COLORS.map((c) => ({ value: c, label: c }))}
     />
   </Step>
 
@@ -216,7 +189,6 @@ const F4_COLORS = [
       "2": {
         field: "modelo",
         targets: {
-          v3: "3-v3",
           f4: "3-f4",
           "ultralight-stock": "3-ultralight-pendiente",
           // "nucleo" y "classic-stock" no tienen página de color en el original

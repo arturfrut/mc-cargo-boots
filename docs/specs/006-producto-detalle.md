@@ -32,26 +32,21 @@ Ficha completa de un modelo, con los dos caminos de compra.
   `catalog/catalogo.json` (no presente en este repo) — mientras tanto, usar imágenes genéricas de
   stock para maquetar.
 
-## Revisión temporal: 3 propuestas de estilo
+## Decisión de estilo (dic 2026)
 
-En la rama `revision-estilos-detalle` se agregó un selector de pestañas (`EstiloSwitcher.astro`)
-arriba de la ficha, para que el dueño de la marca elija entre 3 tratamientos visuales del mismo
-contenido/datos (mismo HTML, conmutado por `data-estilo` en `.detalle` — ver `[slug].astro`):
+El cliente eligió la propuesta 1, **Editorial**. Se borraron `EstiloSwitcher.astro`, `data-estilo`
+y el CSS de las otras dos propuestas.
 
-1. **Editorial** (default) — el diseño ya implementado: mucho whitespace, tono callado, CTA en fila
-   al final.
-2. **Ficha técnica** — foco en datos: specs/anclaje en cards con fondo de superficie, más arriba en
-   el flujo, tratamiento más denso.
-3. **Directo** — foco en conversión: H1 más grande, highlights como badges, barra de CTA `sticky`
-   siempre visible.
+## Personalizador de color (dic 2026)
 
-Es un mecanismo **temporal**: una vez que el cliente elige, se borran las 2 variantes de CSS
-descartadas y el `EstiloSwitcher`, y esta sección se saca de la spec — queda un único diseño, como
-estaba pensado originalmente.
+El primer elemento de la galería es una bota vectorial con zonas de color elegibles; las fotos van
+debajo como previsualización (con visor grande). Se activa por modelo, con un SVG en
+`src/assets/personalizador/<id>.svg`. Contrato, flujo y prompts: `docs/personalizador/`.
+Componente: `BotaPersonalizador.astro`; zonas y paleta: `src/lib/personalizador.ts`.
+Pendiente: paleta real (carta de colores del cliente) y enviar la combinación elegida.
 
 ## Actualización 21/09/2026 (feedback del cliente)
 
 - La ficha muestra el tiempo de entrega de su sistema sobre los botones y vuelve a la página del sistema.
-- **Pendiente — colorear la botas** en semi-custom/custom (antes de los botones WhatsApp/formulario): el
-  cliente lo pidió; se posterga. Falta arte de la bota por partes; la carta de colores real ya está
-  relevada en los formularios (`ColorPickerField`, `COLOR_CODES`).
+- **Colorear la bota** en semi-custom/custom: ver "Personalizador de color" más arriba (falta el
+  arte vectorial por modelo; la carta de colores real ya está relevada en `COLOR_CODES`).

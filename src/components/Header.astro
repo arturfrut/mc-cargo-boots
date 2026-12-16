@@ -1,6 +1,8 @@
 ---
 import { WHATSAPP_GENERIC_MESSAGE, whatsappHref } from "../lib/constants";
 import { DEFAULT_LOCALE, NAV_ITEMS_BY_LOCALE, isLocale, navLabel, t } from "../i18n/ui";
+import { Image } from "astro:assets";
+import logoImg from "../assets/logo/logo.webp";
 import RegionSelector from "./RegionSelector.astro";
 
 const locale = isLocale(Astro.currentLocale) ? Astro.currentLocale : DEFAULT_LOCALE;
@@ -11,14 +13,7 @@ const baseMessage = WHATSAPP_GENERIC_MESSAGE[locale];
 <header class="site-header">
   <div class="site-header-inner">
     <a href={locale === "en" ? "/en" : "/"} class="logo" aria-label={t(locale, "logo.aria")}>
-      <!--
-        Placeholder de texto: el manual de marca prohíbe recrear el logo
-        (símbolo + isotipo) desde cero — assets SVG/PNG oficiales pendientes
-        de pedir al cliente (docs/brand/brand-guide.md §4). Reemplazar por
-        <img> con el SVG oficial (mín. 120px de ancho) cuando estén.
-      -->
-      <span class="logo-word">MC <span class="accent">CARGO</span></span>
-      <span class="logo-sub">BOOTS</span>
+      <Image src={logoImg} alt="MC Cargo Boots" height={44} widths={[124, 248, 372]} sizes="124px" loading="eager" />
     </a>
 
     <button
@@ -87,25 +82,14 @@ const baseMessage = WHATSAPP_GENERIC_MESSAGE[locale];
 
   .logo {
     display: flex;
-    flex-direction: column;
-    line-height: 1.1;
     text-decoration: none;
     margin-right: auto;
   }
 
-  .logo-word {
-    font-family: var(--font-h1);
-    font-size: 1.15rem;
-    letter-spacing: 0.03em;
-    color: var(--color-text-primary);
-  }
-
-  .logo-sub {
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 0.65rem;
-    letter-spacing: 0.3em;
-    color: var(--color-text-secondary);
+  .logo :global(img) {
+    display: block;
+    height: 2.75rem;
+    width: auto;
   }
 
   .site-nav ul {
