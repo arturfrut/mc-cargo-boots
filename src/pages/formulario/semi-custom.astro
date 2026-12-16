@@ -2,6 +2,7 @@
 // docs/catalog/formularios-relevamiento-custom.md §1-§1e (relevado 2026-09-06).
 // tipo_ajuste "semi-custom" en catalogo.json → src/lib/constants.ts FORMULARIO_HREF_BY_TIPO_AJUSTE.
 import FormShell from "../../components/formulario/FormShell.astro";
+import { sistemaPorId } from "../../lib/sistemas";
 import Step from "../../components/formulario/Step.astro";
 import Stepper from "../../components/formulario/Stepper.astro";
 import InstructionBlock from "../../components/formulario/InstructionBlock.astro";
@@ -38,14 +39,14 @@ const relatedForms = [
 
 const bordadoHelp =
   "El color de los bordados se asemejará lo más posible al tono pedido, lo que no garantiza que sea exactamente igual.";
+// Texto de introducción: el del cliente para este sistema (src/lib/sistemas.ts).
+const sistema = sistemaPorId("semi-custom")!;
 ---
 
 <FormShell
   title="Formulario botas semi-custom"
   description="Formulario de personalización de botas semi-custom — MC Cargo Boots."
-  intro={[
-    "Las botas semi-custom ofrecen la posibilidad de personalizar los colores como más te guste. Y también intentamos personalizar al máximo el ajuste, por lo que, si bien es una bota fabricada con nuestras hormas estándar de base, con su personalización se logra una gran performance. En ellas utilizamos la misma calidad de materiales que en nuestras botas a molde, y elegimos la horma más adecuada para vos.",
-  ]}
+  intro={sistema.parrafos}
   formId="form-semi-custom"
   relatedForms={relatedForms}
 >

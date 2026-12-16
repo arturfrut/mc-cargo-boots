@@ -24,7 +24,7 @@ El cliente dice que "a veces cargan y a veces no". No es un cambio pedido, es un
 | 1.7 | Estándar, modelo **F4**: agregar elección de color con 5 opciones: Azules con tapas y talones blancos · Fucsias con tapas y talones blancos · Negras con talón blanco · Negras con tapas y talones azules · Negras con tapas y talones fucsias | **Hecho** (ya estaba en el formulario) | `estandar.astro` | |
 | 1.8 | Semi-custom: agregar las fotos explicativas de las vistas de los pies | **Hecho** (5 fotos de ejemplo en el paso de fotos) | `semi-custom.astro` | |
 | 1.9 | Sacar los formularios de **sobrehueso calcáneo y escafoides** de toda la página (los links de "¿Tenés sobrehueso…?" en estándar y semi-custom, y las páginas) | Se hace, pero decidir si se borran o se ocultan | `src/pages/formulario/sobrehueso-*.astro`, el aviso en estándar/semi-custom, `ui.ts`, menciones en `docs/` | |
-| 1.10 | "En los formularios estándar y semi-custom también cambiar las escritas por las nuevas" | **Aclarado: "las escritas" = el texto de introducción debajo del título** de "Formulario de botas estándar" y de "Formulario botas semi-custom". **Falta el texto nuevo**: el docx no lo trae. En cuanto llegue se cambia `intro` en `estandar.astro` y `semi-custom.astro` | `estandar.astro`, `semi-custom.astro` (prop `intro`) | |
+| 1.10 | "En los formularios estándar y semi-custom también cambiar las escritas por las nuevas" | **Hecho**: "las escritas" = el texto bajo el título de cada formulario. Los textos nuevos llegaron en "Escritas página web Chequeado 7.12.26.docx" (Estándar, Semi-custom, Custom) y están en `src/lib/sistemas.ts`; se usan en el intro de los dos formularios y en la página y tarjetas de cada sistema (reemplazan los "Texto provisorio") | `sistemas.ts`, `estandar.astro`, `semi-custom.astro`, `[sistema].astro` | |
 
 ## 2. Descripciones de modelos semi-custom
 
@@ -70,11 +70,11 @@ Notas:
 | 5.1 | ~~Fotos de las vistas de los pies~~ **Recibidas** (Drive) y usadas en 1.8. Para 1.3 falta saber cuáles son las fotos explicativas | 1.3 | Cliente |
 | 5.2 | ~~Archivo del logo Mc Cargo~~ **Recibido** (Drive) y puesto en el hero y en el menú | 4.1 | Cliente |
 | 5.3 | Fotos de F4 por cada colorway nuevo (opcional, para mostrar los colores) | 1.7 | Cliente. Hoy hay fotos rosa/blanco, azul/blanco y negro/blanco, pero faltan las negras con tapas azules/fucsias |
-| 5.4 | **Texto nuevo** de introducción (debajo del título) de los formularios estándar y semi-custom. Hoy: estándar "Nuestras botas estándar se destacan…"; semi-custom "Las botas semi-custom ofrecen la posibilidad…" | 1.10 | Cliente |
+| 5.4 | ~~Texto nuevo de introducción de los formularios~~ **Recibido** (docx del 7.12.26) y aplicado (1.10) | 1.10 | Cliente |
 | 5.5 | Reproducir la falla de carga de los formularios (navegador, dispositivo, link) | 1.1 | Cliente / vos |
-| 5.6 | **Mail de destino de los formularios** (y la cuenta de Resend con su API key, más cargar las variables en Vercel). El envío por mail ya está programado (`api/enviar-formulario.ts`, ADR 0006) pero **no está activado ni probado**: sin esto los formularios solo muestran el resumen en pantalla. Hoy hay un mail por defecto en el código (`Nahuelmccargoh@gmail.com`) sin confirmar | Envío de formularios | **Necesito el mail** (cliente) |
+| 5.6 | **Mail de destino de los formularios: recibido** (`nahuelmccargoh@gmail.com`, ya es el valor por defecto). **Falta**: cuenta de Resend con su API key y cargar `RESEND_API_KEY`, `FORM_DESTINATION_EMAIL` y `RESEND_FROM_EMAIL` en Vercel. El envío está programado (`api/enviar-formulario.ts`, ADR 0006) pero **no está activado ni probado**; en Netlify tampoco corre (es una función de Vercel) | Envío de formularios | Vos (cuenta Resend) |
 | 5.7 | Dominio propio para el remitente en Resend (opcional pero recomendado; con el remitente de pruebas Resend puede no entregar a cualquier destinatario) | 5.6 | Cliente / vos |
-| 5.8 | Fotos de los modelos Custom (las tarjetas siguen con "Foto pendiente") | Página Custom | Cliente |
+| 5.8 | ~~Fotos de los modelos Custom~~ El cliente dijo que son las mismas que las de Semi-custom: ya se usan en las tarjetas de la página Custom | Página Custom | — |
 | 5.9 | SVG vectoriales por modelo para el personalizador | 7.3 | Vos |
 | 5.10 | Re-escaneo de los colores sin ajuste automático de niveles (los blancos B1/BF5/B4 salen iguales y los espejados no representan el color real) o hex a mano | 7.3 | Cliente / vos |
 
@@ -86,7 +86,7 @@ Notas:
 3. F4 (1.7): los colores nuevos, ¿se eligen en un paso nuevo o dentro del mismo paso del modelo?
 4. Inglés: los textos nuevos están solo en español. ¿Se traducen para `/en` o por ahora queda en español? (ver `docs/specs/010-i18n-region.md`)
 5. Custom (sección 3): ¿ya existen esos tres modelos en el catálogo?
-6. Mail de destino de los formularios (5.6): ¿es el que aparece por defecto en el código o es otro?
+6. ~~Mail de destino de los formularios~~ Confirmado: nahuelmccargoh@gmail.com.
 7. Colores: el PDF trae Am6 y Cb2, y le faltan D0, Cut1, F3, V2, Rj3 y A1 respecto al formulario; cinco códigos difieren en mayúsculas (BF5, AM3, NA2, CU2, DH3). ¿Cuál vale? La muestra de la página 53 no tiene código: ¿qué es? ¿DL4 o PL8 es el "animal print metalizado"?
 8. Footer: se sacó el link de Facebook y el mail (sesión anterior, no estaba en este docx): ¿confirmar?
 
@@ -101,7 +101,8 @@ Notas:
 | 7.5 | Technical Gallery: fotos reales curadas, sin el recuadro "Video técnico"; fondo blanco quitado en las fotos de Classic Stock y UL+ | **Hecho** |
 | 7.6 | Hero: logo achicado al ancho de "Rendimiento · Calidad · Técnica" | **Hecho** |
 | 7.7 | Tarjetas de modelo en las páginas de sistema con la foto lateral sobre fondo blanco | **Hecho** (Custom sigue con "Foto pendiente") |
-| 7.8 | Envío de formularios por mail (Resend) | Programado, **pendiente de activar** (5.6) |
+| 7.8 | Envío de formularios por mail (Resend) | Programado con el mail confirmado; **pendiente de activar** (falta la cuenta/API key de Resend, 5.6) |
+| 7.9 | Vista previa para el cliente en Netlify (`admirable-taffy-f863b1.netlify.app`), publicada a mano con `netlify deploy` | **Hecha** con la versión del commit `624bae7`; hay que volver a publicar para ver los cambios posteriores |
 
 ## 8. Lo que no entiendo del documento del cliente
 

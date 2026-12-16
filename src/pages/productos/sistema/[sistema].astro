@@ -29,7 +29,7 @@ const lateralDe = (id: string) => laterales[`../../../assets/productos/${id}/lat
     <div class="sistema-inner">
       <a class="volver" href="/productos">← Sistemas</a>
       <h1>{sistema.nombre}</h1>
-      <p class="descripcion">{sistema.descripcion}</p>
+      {sistema.parrafos.map((p) => <p class="descripcion">{p}</p>)}
 
       <div class="grid">
         {
@@ -50,10 +50,16 @@ const lateralDe = (id: string) => laterales[`../../../assets/productos/${id}/lat
           })
         }
         {
-          sistema.modelosPendientes.map((nombre) => (
+          sistema.modelosPendientes.map(({ nombre, fotoDe }) => {
+            const foto = lateralDe(fotoDe);
+            return (
             <div class="card card-pendiente">
-              <div class="card-media">
-                <span>Foto pendiente</span>
+              <div class:list={["card-media", foto && "con-foto"]}>
+                {foto ? (
+                  <Image src={foto} alt={nombre} widths={[320, 480, 720]} sizes="(min-width: 48rem) 20rem, 90vw" />
+                ) : (
+                  <span>Foto pendiente</span>
+                )}
               </div>
               <p class="card-gama">Ficha en preparación</p>
               <h2>{nombre}</h2>
@@ -67,7 +73,8 @@ const lateralDe = (id: string) => laterales[`../../../assets/productos/${id}/lat
                 Consultar por WhatsApp
               </a>
             </div>
-          ))
+            );
+          })
         }
       </div>
 
@@ -100,7 +107,7 @@ const lateralDe = (id: string) => laterales[`../../../assets/productos/${id}/lat
   }
 
   .descripcion {
-    margin-top: 0.75rem;
+    margin: 0.75rem 0 0;
     max-width: 42rem;
     color: var(--color-text-secondary);
   }

@@ -3,6 +3,7 @@
 // docs/catalog/formularios-relevamiento-custom.md §2-§6 (páginas 2-3, relevado 2026-09-06).
 // tipo_ajuste "stock" en catalogo.json → src/lib/constants.ts FORMULARIO_HREF_BY_TIPO_AJUSTE.
 import FormShell from "../../components/formulario/FormShell.astro";
+import { sistemaPorId } from "../../lib/sistemas";
 import Step from "../../components/formulario/Step.astro";
 import Stepper from "../../components/formulario/Stepper.astro";
 import InstructionBlock from "../../components/formulario/InstructionBlock.astro";
@@ -35,14 +36,14 @@ const F4_COLORS = [
   "Negras con tapas y talones azules",
   "Negras con tapas y talones fucsias",
 ];
+// Texto de introducción: el del cliente para este sistema (src/lib/sistemas.ts).
+const sistema = sistemaPorId("standard")!;
 ---
 
 <FormShell
   title="Formulario de botas estándar"
   description="Formulario de toma de medidas para botas estándar — MC Cargo Boots."
-  intro={[
-    "Nuestras botas estándar se destacan por mantenerse en la elite del mercado por más de 25 años. El motivo de esto se debe a no renunciar a una búsqueda continua de llegar a la más alta calidad, realizando un producto de excelencia totalmente en Argentina.",
-  ]}
+  intro={sistema.parrafos}
   formId="form-estandar"
   relatedForms={relatedForms}
 >

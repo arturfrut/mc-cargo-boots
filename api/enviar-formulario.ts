@@ -47,7 +47,7 @@ export default async function handler(request: Request): Promise<Response> {
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  const destino = process.env.FORM_DESTINATION_EMAIL || "Nahuelmccargoh@gmail.com";
+  const destino = process.env.FORM_DESTINATION_EMAIL || "nahuelmccargoh@gmail.com";
   const remitente = process.env.RESEND_FROM_EMAIL || "MC Cargo Boots <onboarding@resend.dev>";
 
   if (!apiKey || !destino) {
