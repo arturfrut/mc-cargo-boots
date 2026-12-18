@@ -1,0 +1,111 @@
+---
+// docs/specs/002-hero.md
+import { Image } from "astro:assets";
+import { WHATSAPP_GENERIC_MESSAGE, whatsappHref } from "../lib/constants";
+import { DEFAULT_LOCALE, isLocale, t } from "../i18n/ui";
+import heroImg from "../assets/hero/rodes-inicio.jpg";
+
+const locale = isLocale(Astro.currentLocale) ? Astro.currentLocale : DEFAULT_LOCALE;
+const baseMessage = WHATSAPP_GENERIC_MESSAGE[locale];
+---
+
+<section class="hero">
+  <div class="hero-media">
+    <!-- Foto real enviada por el cliente (llegada de carrera en un mundial). -->
+    <Image
+      src={heroImg}
+      alt="Dos patinadores de velocidad definiendo una llegada en un campeonato mundial"
+      widths={[640, 1024, 1600, 2400]}
+      sizes="100vw"
+      quality={70}
+      loading="eager"
+    />
+  </div>
+
+  <div class="hero-content">
+    <h1>MC <span class="accent">CARGO</span> BOOTS</h1>
+    <h2>{t(locale, "hero.tagline")}</h2>
+    <p>{t(locale, "hero.copy")}</p>
+    <a
+      class="hero-cta"
+      href={whatsappHref(baseMessage)}
+      data-whatsapp-msg={baseMessage}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t(locale, "hero.cta")}
+    </a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(42rem, 90vh);
+    overflow: hidden;
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 62%;
+  }
+
+  .hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(17, 17, 17, 0.22) 0%, rgba(17, 17, 17, 0.22) 100%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 75rem;
+    margin: 0 auto;
+    width: 100%;
+    padding: 3.5rem 1.25rem 4.5rem;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .hero-content h2 {
+    margin: 0.75rem 0 0;
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    color: #fff;
+  }
+
+  .hero-content p {
+    max-width: 32rem;
+    margin: 1rem 0 0;
+    color: #fff;
+  }
+
+  .hero-cta {
+    display: inline-block;
+    margin-top: 1.75rem;
+    background: var(--color-accent);
+    color: var(--color-bg-primary);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    padding: 0.85rem 1.75rem;
+    border-radius: 999px;
+  }
+
+  .hero-cta:hover,
+  .hero-cta:focus-visible {
+    background: #33b5e8;
+  }
+</style>

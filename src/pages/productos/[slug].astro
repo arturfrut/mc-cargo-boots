@@ -1,0 +1,512 @@
+---
+// docs/specs/006-producto-detalle.md
+import { Image, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Layout from "../../layouts/Layout.astro";
+import InfoCompra from "../../components/InfoCompra.astro";
+import BotaPersonalizador from "../../components/BotaPersonalizador.astro";
+import { sistemaDeModelo } from "../../lib/sistemas";
+import catalogo from "../../../docs/catalog/catalogo.json";
+import {
+  FORMULARIO_HREF_BY_TIPO_AJUSTE,
+  whatsappProductHref,
+  whatsappProductMessage,
+} from "../../lib/constants";
+
+export function getStaticPaths() {
+  return catalogo.modelos.map((modelo) => ({
+    params: { slug: modelo.id },
+    props: { modelo },
+  }));
+}
+
+const { modelo } = Astro.props;
+
+// Arte vectorial opcional: src/assets/personalizador/<id-del-modelo>.svg (ver
+// docs/personalizador/README.md). Si existe, es el primer elemento de la galería y
+// las fotos pasan a ser la previsualización. Si no, la galería queda como estaba.
+const svgs = import.meta.glob("../../assets/personalizador/*.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+const svgPersonalizador = svgs[`../../assets/personalizador/${modelo.id}.svg`];
+
+// Fotos reales: src/assets/productos/<id-del-modelo>/ (lateral.webp primero, después
+// foto-1, foto-3…). Si el modelo no tiene fotos, se mantienen los placeholders del catálogo.
+// Los modelos custom reutilizan las fotos del semi-custom/stock equivalente (`fotos_de` en catalogo.json).
+const idFotos = "fotos_de" in modelo ? modelo.fotos_de : modelo.id;
+const fotosGlob = import.meta.glob<{ default: ImageMetadata }>("../../assets/productos/*/*.webp", {
+  eager: true,
+});
+const fotos = Object.entries(fotosGlob)
+  .filter(([ruta]) => ruta.includes(`/productos/${idFotos}/`))
+  .map(([ruta, mod]) => ({ nombre: ruta.split("/").pop()!.replace(".webp", ""), img: mod.default }))
+  .sort((x, y) =>
+    x.nombre === "lateral" ? -1 : y.nombre === "lateral" ? 1 : x.nombre.localeCompare(y.nombre, "es", { numeric: true }),
+  );
+const fotosGrandes = await Promise.all(fotos.map((f) => getImage({ src: f.img, width: 1600, format: "webp" })));
+const altFoto = (nombre: string, i: number) =>
+  nombre === "lateral" ? `${modelo.nombre}, vista lateral` : `${modelo.nombre}, foto ${i + 1}`;
+
+const imagenPrincipal = modelo.imagenes.find((img) => img.rol === "principal");
+// Con personalizador, la foto principal pasa a ser la primera de las de previsualización.
+const imagenesSecundarias = modelo.imagenes.filter(
+  (img) => svgPersonalizador || img.rol !== "principal",
+);
+
+const TIPO_AJUSTE_LABEL: Record<string, string> = {
+  stock: "Stock",
+  "semi-custom": "Semi-custom",
+  custom: "Custom",
+};
+
+// El catálogo ya distingue: "Personalizables" (semi-custom, paleta grande
+// pendiente de definir) vs. una lista fija de colorways reales de fábrica
+// (stock). Para "Personalizables" se arma una grilla placeholder de ~30
+// swatches genéricos, tal como pide la spec (ver "Abierto/pendiente").
+const esPaletaPersonalizable =
+  modelo.specs.colores.length === 1 && modelo.specs.colores[0] === "Personalizables";
+const colores = esPaletaPersonalizable
+  ? Array.from({ length: 30 }, (_, i) => `Color ${String(i + 1).padStart(2, "0")}`)
+  : modelo.specs.colores;
+
+const formularioHref = FORMULARIO_HREF_BY_TIPO_AJUSTE[modelo.tipo_ajuste] ?? "/formulario/estandar";
+const sistema = sistemaDeModelo(modelo.tipo_ajuste);
+---
+
+<Layout title={modelo.nombre} description={modelo.descripcion}>
+  <article class="detalle">
+    <div class="detalle-inner">
+      <a class="volver" href={sistema ? `/productos/sistema/${sistema.id}` : "/productos"}>
+        ← {sistema ? `Sistema ${sistema.nombre}` : "Todos los modelos"}
+      </a>
+
+      <header class="detalle-header">
+        <p class="linea">{modelo.linea}</p>
+        <h1>{modelo.nombre}</h1>
+        <p class="gama">{modelo.gama} · {TIPO_AJUSTE_LABEL[modelo.tipo_ajuste] ?? modelo.tipo_ajuste}</p>
+      </header>
+
+      <div class="galeria">
+        {/*
+          Placeholder: fotos reales pendientes de mc-cargo-imagenes.zip (no
+          está en el repo). La spec autoriza usar fotos de stock genéricas
+          mientras tanto, pero se deja en placeholder por ahora — ver la
+          revisión pendiente de imágenes de stock ya usadas en 002/003/004.
+        */}
+        {
+          svgPersonalizador && <BotaPersonalizador svg={svgPersonalizador} nombre={modelo.nombre} />
+        }
+        {
+          fotos.length > 0 ? (
+            <>
+              {!svgPersonalizador && (
+                <div
+                  class="galeria-principal tiene-foto"
+                  data-lightbox="galeria"
+                  data-lb-src={fotosGrandes[0].src}
+                  data-lb-alt={altFoto(fotos[0].nombre, 0)}
+                  tabindex="0"
+                  role="button"
+                >
+                  <Image src={fotos[0].img} alt={altFoto(fotos[0].nombre, 0)} widths={[480, 800, 1200]} sizes="(min-width: 48rem) 46rem, 100vw" loading="eager" />
+                </div>
+              )}
+              <div class="galeria-grid">
+                {fotos.map((f, i) =>
+                  !svgPersonalizador && i === 0 ? null : (
+                    <div
+                      class="galeria-item tiene-foto"
+                      data-lightbox="galeria"
+                      data-lb-src={fotosGrandes[i].src}
+                      data-lb-alt={altFoto(f.nombre, i)}
+                      tabindex="0"
+                      role="button"
+                    >
+                      <Image src={f.img} alt={altFoto(f.nombre, i)} widths={[240, 480]} sizes="(min-width: 48rem) 11rem, 45vw" />
+                    </div>
+                  ),
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              {!svgPersonalizador && (
+                <div class="galeria-principal" data-lightbox="galeria" tabindex="0" role="button">
+                  <span>{imagenPrincipal?.descripcion ?? "Foto pendiente"}</span>
+                </div>
+              )}
+              {imagenesSecundarias.length > 0 && (
+                <div class="galeria-grid">
+                  {imagenesSecundarias.map((img) => (
+                    <div class="galeria-item" data-lightbox="galeria" tabindex="0" role="button">
+                      <span>{img.descripcion}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )
+        }
+      </div>
+
+      <p class="descripcion">{modelo.descripcion}</p>
+
+      {
+        modelo.destacados.length > 0 && (
+          <ul class="destacados">
+            {modelo.destacados.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        )
+      }
+
+      <section class="specs">
+        <h2>Specs técnicas</h2>
+        <dl>
+          <div>
+            <dt>Suela</dt>
+            <dd>{modelo.specs.suela}</dd>
+          </div>
+          <div>
+            <dt>Capellada</dt>
+            <dd>{modelo.specs.capellada}</dd>
+          </div>
+          {"anclaje_texto" in modelo.specs && (
+            <div>
+              <dt>Anclaje</dt>
+              <dd>{modelo.specs.anclaje_texto}</dd>
+            </div>
+          )}
+          {modelo.tipo_ajuste !== "custom" && (
+          <div>
+            <dt>Talles</dt>
+            <dd>
+              {modelo.specs.talles ? (
+                `${modelo.specs.talles.desde} al ${modelo.specs.talles.hasta}`
+              ) : (
+                // classic-semicustom no declara talles propios en el catálogo
+                // (comparte materiales con Classic Stock, 32 al 47) — errata
+                // de transcripción pendiente de confirmar con el cliente, no
+                // se "corrige" en silencio (ver meta.notas_de_transcripcion).
+                <span class="specs-pendiente">
+                  No declarado en el catálogo — pendiente de confirmar con el cliente
+                </span>
+              )}
+            </dd>
+          </div>
+          )}
+        </dl>
+
+        {
+          modelo.specs.anclaje_mm && (
+            <table class="anclaje">
+              <caption>Anclaje (mm) según talle</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Medida</th>
+                  <th scope="col">Talles</th>
+                </tr>
+              </thead>
+              <tbody>
+                {modelo.specs.anclaje_mm.map((fila) => (
+                  <tr>
+                    <td>{fila.medida} mm</td>
+                    <td>
+                      {fila.talles}
+                      {"nota" in fila && <span class="specs-pendiente"> ({fila.nota})</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
+        }
+      </section>
+
+      {colores.length > 0 && (
+      <section class="colores">
+        <h2>Colores</h2>
+        {esPaletaPersonalizable && (
+          <p class="colores-nota">
+            Personalizables — paleta definitiva de colores pendiente de definir con el cliente.
+          </p>
+        )}
+        <ul class="colores-grid">
+          {colores.map((color) => <li>{color}</li>)}
+        </ul>
+      </section>
+      )}
+
+      {sistema && (
+        <div class="compra">
+          <InfoCompra sistema={sistema} />
+        </div>
+      )}
+
+      <div class="cta-row">
+        <a
+          class="cta-primary"
+          href={whatsappProductHref(modelo.nombre)}
+          data-whatsapp-msg={whatsappProductMessage(modelo.nombre)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Preguntar por WhatsApp
+        </a>
+        <a class="cta-secondary" href={formularioHref}>
+          Completar formulario
+        </a>
+      </div>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .detalle {
+    padding: 3rem 1.25rem 5rem;
+  }
+
+  .detalle-inner {
+    max-width: 48rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .volver {
+    display: inline-block;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .volver:hover,
+  .volver:focus-visible {
+    color: var(--color-accent);
+  }
+
+  .detalle-header {
+    margin-top: 1.5rem;
+  }
+
+  .linea {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .gama {
+    margin-top: 0.35rem;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .galeria {
+    margin-top: 2rem;
+  }
+
+  .galeria-principal {
+    aspect-ratio: 16 / 10;
+    border: 1px dashed var(--divider-placeholder);
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-surface);
+  }
+
+  .galeria-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .galeria-item {
+    aspect-ratio: 4 / 3;
+    border: 1px dashed var(--divider-placeholder);
+    border-radius: 0.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-surface);
+    text-align: center;
+    padding: 0.5rem;
+  }
+
+  .galeria-principal.tiene-foto,
+  .galeria-item.tiene-foto {
+    border-style: solid;
+    border-color: var(--divider-subtle);
+    padding: 0;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .galeria-principal.tiene-foto img,
+  .galeria-item.tiene-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .galeria-principal span,
+  .galeria-item span {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+  }
+
+  .descripcion {
+    margin-top: 2rem;
+    color: var(--color-text-secondary);
+  }
+
+  .destacados {
+    margin: 1.25rem 0 0;
+    padding-left: 1.1rem;
+    color: var(--color-text-secondary);
+  }
+
+  .destacados li + li {
+    margin-top: 0.4rem;
+  }
+
+  .specs,
+  .colores {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--divider-subtle);
+  }
+
+  .specs h2,
+  .colores h2 {
+    font-size: 1rem;
+  }
+
+  .specs dl {
+    margin: 1.25rem 0 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .specs dt {
+    font-family: var(--font-body);
+    font-weight: 600; /* Poppins SemiBold */
+    font-size: 0.8rem;
+  }
+
+  .specs dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-body);
+    font-weight: 500; /* Poppins Medium — specs técnicas */
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+  }
+
+  .anclaje {
+    margin-top: 1.5rem;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .anclaje caption {
+    text-align: left;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    margin-bottom: 0.5rem;
+  }
+
+  .anclaje th,
+  .anclaje td {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--divider-subtle);
+  }
+
+  .anclaje th {
+    font-family: var(--font-body);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .anclaje td {
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  .specs-pendiente {
+    font-style: italic;
+    color: var(--color-text-secondary);
+    opacity: 0.8;
+  }
+
+  .colores-nota {
+    margin: 1rem 0 0;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+  }
+
+  .colores-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+
+  .colores-grid li {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    color: var(--color-text-secondary);
+    border: 1px solid var(--divider-strong);
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+  }
+
+  .cta-row {
+    margin-top: 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .cta-primary,
+  .cta-secondary {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    padding: 0.85rem 1.5rem;
+    border-radius: 999px;
+  }
+
+  .cta-primary {
+    background: var(--color-accent);
+    color: var(--color-bg-primary);
+  }
+
+  .cta-primary:hover,
+  .cta-primary:focus-visible {
+    background: #33b5e8;
+  }
+
+  .cta-secondary {
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+  }
+
+  .cta-secondary:hover,
+  .cta-secondary:focus-visible {
+    background: var(--accent-tint-weak);
+  }
+</style>

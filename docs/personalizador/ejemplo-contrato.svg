@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <!-- Ejemplo mínimo del contrato (NO es una bota real). Orden de capas: color → sombras → luces → lineas -->
+  <g id="color">
+    <g data-zona="suela"><path d="M60 400 L700 400 L740 430 L40 430 Z"/></g>
+    <g data-zona="capellada"><path d="M80 400 L90 160 L330 120 L520 300 L690 340 L700 400 Z"/></g>
+    <g data-zona="tapa"><path d="M600 330 L690 340 L700 400 L590 400 Z"/></g>
+    <g data-zona="talon"><path d="M80 400 L90 160 L150 150 L160 400 Z"/></g>
+    <g data-zona="refuerzos"><path d="M300 140 L330 120 L400 200 L360 215 Z"/></g>
+    <g data-zona="hebilla"><rect x="380" y="240" width="60" height="26" rx="5"/></g>
+  </g>
+  <g id="sombras" fill="#000" fill-opacity="0.28" stroke="none">
+    <path d="M60 400 L700 400 L740 430 L40 430 Z"/>
+  </g>
+  <g id="luces" fill="#fff" fill-opacity="0.35" stroke="none">
+    <path d="M120 170 L320 135 L350 165 L130 200 Z"/>
+  </g>
+  <g id="lineas" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M80 400 L90 160 L330 120 L520 300 L690 340 L700 400 Z"/>
+    <path d="M60 400 L700 400 L740 430 L40 430 Z"/>
+  </g>
+</svg>
