@@ -47,6 +47,7 @@ export const FACEBOOK_HANDLE = "mccargoboots";
 export const FORMULARIO_HREF_BY_TIPO_AJUSTE: Record<string, string> = {
   stock: "/formulario/estandar",
   "semi-custom": "/formulario/semi-custom",
+  custom: "/formulario/a-medida",
 };
 
 // Fotos de stock temporales (Wikimedia Commons, uso libre con atribución) —

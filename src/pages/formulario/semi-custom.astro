@@ -32,11 +32,6 @@ import piesLateralInt from "../../assets/formularios/pies-lateral-int-derecho.we
 import piesPosteriorDerecho from "../../assets/formularios/pies-posterior-derecho.webp";
 import fondoTapaEjemplo from "../../assets/formularios/semicustom-ulplus-fondo-tapa-ejemplo.png";
 
-const relatedForms = [
-  { href: "/formulario/sobrehueso-calcaneo", label: "sobrehueso calcáneo" },
-  { href: "/formulario/sobrehueso-escafoides", label: "sobrehueso escafoides" },
-];
-
 const bordadoHelp =
   "El color de los bordados se asemejará lo más posible al tono pedido, lo que no garantiza que sea exactamente igual.";
 // Texto de introducción: el del cliente para este sistema (src/lib/sistemas.ts).
@@ -48,7 +43,6 @@ const sistema = sistemaPorId("semi-custom")!;
   description="Formulario de personalización de botas semi-custom — MC Cargo Boots."
   intro={sistema.parrafos}
   formId="form-semi-custom"
-  relatedForms={relatedForms}
 >
   <Step id="1" title="Datos y medidas">
     <InstructionBlock

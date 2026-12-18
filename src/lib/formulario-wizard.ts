@@ -41,9 +41,22 @@ function stepEl(form: HTMLFormElement, id: StepId): HTMLElement | null {
   return form.querySelector<HTMLElement>(`[data-step="${CSS.escape(id)}"]`);
 }
 
+/**
+ * Registra el wizard. Con View Transitions (ClientRouter) un <script> de página no se vuelve
+ * a ejecutar al navegar hasta ella desde otra ruta — por eso antes el formulario "no cargaba"
+ * (botones muertos) hasta refrescar. Se inicializa ahora y en cada `astro:page-load`; la marca
+ * `data-wizard-init` evita inicializar dos veces el mismo <form>.
+ */
 export function initFormWizard(config: WizardConfig): void {
+  const run = () => setupWizard(config);
+  run();
+  document.addEventListener("astro:page-load", run);
+}
+
+function setupWizard(config: WizardConfig): void {
   const form = document.getElementById(config.formId) as HTMLFormElement | null;
-  if (!form) return;
+  if (!form || form.dataset.wizardInit === "1") return;
+  form.dataset.wizardInit = "1";
 
   const allSteps = Array.from(form.querySelectorAll<HTMLElement>("[data-step]"));
   const progressLabel = form.querySelector<HTMLElement>("[data-wizard-progress]");
@@ -92,19 +105,32 @@ export function initFormWizard(config: WizardConfig): void {
     }
   }
 
+  // Botones y "Paso X de Y" según el paso actual y la rama elegida. Se vuelve a llamar al
+  // cambiar un radio: sin eso, en el paso del modelo se mostraba "Enviar" (aún sin modelo
+  // elegido no hay "siguiente") y al elegir F4 no se pasaba antes por la elección de colores.
+  function updateControls() {
+    const current = currentStepId();
+    if (backBtn) backBtn.hidden = path.length <= 1;
+
+    // Paso que ramifica y todavía sin elección: se muestra "Siguiente" (que pide elegir),
+    // nunca "Enviar".
+    const branch = config.branches?.[current];
+    const sinElegir =
+      !!branch && !form!.querySelector(`input[name="${CSS.escape(branch.field)}"]:checked`);
+    const isLast = resolveNext(current) === null && !sinElegir;
+    if (nextBtn) nextBtn.hidden = isLast;
+    if (submitBtn) submitBtn.hidden = !isLast;
+
+    updateProgress();
+  }
+
   function render() {
     const current = currentStepId();
     for (const el of allSteps) {
       const isCurrent = el.dataset.step === current;
       el.hidden = !isCurrent;
     }
-    if (backBtn) backBtn.hidden = path.length <= 1;
-
-    const isLast = resolveNext(current) === null;
-    if (nextBtn) nextBtn.hidden = isLast;
-    if (submitBtn) submitBtn.hidden = !isLast;
-
-    updateProgress();
+    updateControls();
     stepEl(form!, current)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -182,6 +208,9 @@ export function initFormWizard(config: WizardConfig): void {
     return { ok: body.ok === true, omitidos: body.adjuntosOmitidos };
   }
 
+  form.addEventListener("change", (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.type === "radio") updateControls();
+  });
   backBtn?.addEventListener("click", goBack);
   nextBtn?.addEventListener("click", goNext);
 

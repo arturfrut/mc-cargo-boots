@@ -55,15 +55,11 @@ const DATOS: Omit<Sistema, "descripcion">[] = [
       "Somos una empresa familiar que nos dedicamos pura y exclusivamente a la fabricación de botas para el patinaje de velocidad. Cada trabajo relacionado a tu bota a molde está realizada por personal capacitado sin delegar tareas a terceros.",
       "Sergio, el creador de McCargo boots, se encarga de convertir el molde de tu pie en una bota enteramente para ti, utilizando toda su experiencia como ex patinador y fabricante de botas custom.",
     ],
-    tipoAjuste: null,
+    tipoAjuste: "custom",
     tiempoEntrega:
       "Depende de la cantidad de órdenes abiertas en el momento de la venta. Consultanos sin ningún compromiso.",
     formularioHref: "/formulario/a-medida",
-    modelosPendientes: [
-      { nombre: "Classic Custom", fotoDe: "classic-semicustom" },
-      { nombre: "Ultra Light Custom", fotoDe: "ultra-light-semicustom" },
-      { nombre: "Ultra Light+ Custom", fotoDe: "ultra-light-plus" },
-    ],
+    modelosPendientes: [],
   },
 ];
 

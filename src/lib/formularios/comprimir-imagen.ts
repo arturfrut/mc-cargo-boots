@@ -7,17 +7,25 @@
 const MAX_DIMENSION_PX = 1280;
 const JPEG_QUALITY = 0.72;
 
+// Netlify Functions aceptan hasta ~6MB por request (el base64 pesa ~33% más que el binario).
+// Si el total de fotos supera este presupuesto se vuelven a comprimir más fuerte.
+const PRESUPUESTO_BYTES = 4 * 1024 * 1024;
+
 /**
  * Redimensiona (lado más largo a MAX_DIMENSION_PX) y recodifica a JPEG. Si el
  * archivo no es una imagen, o si comprimir falla por lo que sea, devuelve el
  * archivo original sin tocar — mejor mandar la foto pesada que no mandar nada.
  */
-export async function comprimirImagen(file: File): Promise<File> {
+export async function comprimirImagen(
+  file: File,
+  maxDimension = MAX_DIMENSION_PX,
+  quality = JPEG_QUALITY,
+): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
 
   try {
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_DIMENSION_PX / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
     const width = Math.round(bitmap.width * scale);
     const height = Math.round(bitmap.height * scale);
 
@@ -30,7 +38,7 @@ export async function comprimirImagen(file: File): Promise<File> {
     bitmap.close?.();
 
     const blob: Blob | null = await new Promise((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY),
+      canvas.toBlob(resolve, "image/jpeg", quality),
     );
     if (!blob) return file;
 
@@ -42,7 +50,18 @@ export async function comprimirImagen(file: File): Promise<File> {
 }
 
 export async function comprimirImagenes(files: File[]): Promise<File[]> {
-  return Promise.all(files.map(comprimirImagen));
+  const niveles: [number, number][] = [
+    [MAX_DIMENSION_PX, JPEG_QUALITY],
+    [1024, 0.6],
+    [800, 0.5],
+    [640, 0.45],
+  ];
+  let resultado: File[] = files;
+  for (const [dim, calidad] of niveles) {
+    resultado = await Promise.all(files.map((f) => comprimirImagen(f, dim, calidad)));
+    if (resultado.reduce((acc, f) => acc + f.size, 0) <= PRESUPUESTO_BYTES) break;
+  }
+  return resultado;
 }
 
 export function fileToBase64(file: File): Promise<string> {

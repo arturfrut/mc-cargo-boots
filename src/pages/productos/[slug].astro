@@ -34,11 +34,13 @@ const svgPersonalizador = svgs[`../../assets/personalizador/${modelo.id}.svg`];
 
 // Fotos reales: src/assets/productos/<id-del-modelo>/ (lateral.webp primero, después
 // foto-1, foto-3…). Si el modelo no tiene fotos, se mantienen los placeholders del catálogo.
+// Los modelos custom reutilizan las fotos del semi-custom/stock equivalente (`fotos_de` en catalogo.json).
+const idFotos = "fotos_de" in modelo ? modelo.fotos_de : modelo.id;
 const fotosGlob = import.meta.glob<{ default: ImageMetadata }>("../../assets/productos/*/*.webp", {
   eager: true,
 });
 const fotos = Object.entries(fotosGlob)
-  .filter(([ruta]) => ruta.includes(`/productos/${modelo.id}/`))
+  .filter(([ruta]) => ruta.includes(`/productos/${idFotos}/`))
   .map(([ruta, mod]) => ({ nombre: ruta.split("/").pop()!.replace(".webp", ""), img: mod.default }))
   .sort((x, y) =>
     x.nombre === "lateral" ? -1 : y.nombre === "lateral" ? 1 : x.nombre.localeCompare(y.nombre, "es", { numeric: true }),
@@ -56,6 +58,7 @@ const imagenesSecundarias = modelo.imagenes.filter(
 const TIPO_AJUSTE_LABEL: Record<string, string> = {
   stock: "Stock",
   "semi-custom": "Semi-custom",
+  custom: "Custom",
 };
 
 // El catálogo ya distingue: "Personalizables" (semi-custom, paleta grande
@@ -171,6 +174,13 @@ const sistema = sistemaDeModelo(modelo.tipo_ajuste);
             <dt>Capellada</dt>
             <dd>{modelo.specs.capellada}</dd>
           </div>
+          {"anclaje_texto" in modelo.specs && (
+            <div>
+              <dt>Anclaje</dt>
+              <dd>{modelo.specs.anclaje_texto}</dd>
+            </div>
+          )}
+          {modelo.tipo_ajuste !== "custom" && (
           <div>
             <dt>Talles</dt>
             <dd>
@@ -187,6 +197,7 @@ const sistema = sistemaDeModelo(modelo.tipo_ajuste);
               )}
             </dd>
           </div>
+          )}
         </dl>
 
         {
@@ -215,6 +226,7 @@ const sistema = sistemaDeModelo(modelo.tipo_ajuste);
         }
       </section>
 
+      {colores.length > 0 && (
       <section class="colores">
         <h2>Colores</h2>
         {esPaletaPersonalizable && (
@@ -226,6 +238,7 @@ const sistema = sistemaDeModelo(modelo.tipo_ajuste);
           {colores.map((color) => <li>{color}</li>)}
         </ul>
       </section>
+      )}
 
       {sistema && (
         <div class="compra">

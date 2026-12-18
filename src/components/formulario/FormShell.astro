@@ -15,12 +15,13 @@ interface Props {
   intro?: string[];
   formId: string;
   relatedForms?: RelatedForm[];
+  noindex?: boolean;
 }
 
-const { title, description, intro = [], formId, relatedForms = [] } = Astro.props;
+const { title, description, intro = [], formId, relatedForms = [], noindex = false } = Astro.props;
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} noindex={noindex}>
   <article class="formulario">
     <div class="formulario-inner">
       <a class="volver" href="/productos">← Todos los modelos</a>

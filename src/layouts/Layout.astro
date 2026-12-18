@@ -9,6 +9,8 @@ import "../styles/global.css";
 interface Props {
   title: string;
   description?: string;
+  /** Páginas que existen por link directo pero no deben aparecer en buscadores. */
+  noindex?: boolean;
 }
 
 // docs/specs/010-i18n-region.md — Astro resuelve el locale desde el prefijo
@@ -22,7 +24,7 @@ const defaultDescription =
     ? "MC Cargo Boots — high-competition speed skating boots."
     : "MC Cargo Boots — botas de alta competición para patín carrera.";
 
-const { title, description = defaultDescription } = Astro.props;
+const { title, description = defaultDescription, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -32,6 +34,7 @@ const { title, description = defaultDescription } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title} · MC Cargo Boots</title>
 
     <!-- Favicon: isotipo del logo (brand-guide §4). Placeholder hasta tener el

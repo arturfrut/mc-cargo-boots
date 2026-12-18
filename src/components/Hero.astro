@@ -3,7 +3,6 @@
 import { Image } from "astro:assets";
 import { WHATSAPP_GENERIC_MESSAGE, whatsappHref } from "../lib/constants";
 import { DEFAULT_LOCALE, isLocale, t } from "../i18n/ui";
-import logoImg from "../assets/logo/logo.webp";
 import heroImg from "../assets/hero/rodes-inicio.jpg";
 
 const locale = isLocale(Astro.currentLocale) ? Astro.currentLocale : DEFAULT_LOCALE;
@@ -24,12 +23,8 @@ const baseMessage = WHATSAPP_GENERIC_MESSAGE[locale];
   </div>
 
   <div class="hero-content">
-    <div class="hero-marca">
-      <h1>
-        <Image src={logoImg} alt="MC Cargo Boots" widths={[240, 360, 480]} sizes="(min-width: 48rem) 20rem, 14rem" loading="eager" />
-      </h1>
-      <h2>{t(locale, "hero.tagline")}</h2>
-    </div>
+    <h1>MC <span class="accent">CARGO</span> BOOTS</h1>
+    <h2>{t(locale, "hero.tagline")}</h2>
     <p>{t(locale, "hero.copy")}</p>
     <a
       class="hero-cta"
@@ -80,28 +75,12 @@ const baseMessage = WHATSAPP_GENERIC_MESSAGE[locale];
     padding: 3.5rem 1.25rem 4.5rem;
   }
 
-  /* El ancho del bloque lo marca la bajada "Rendimiento · Calidad · Técnica":
-     el logo se estira a ese ancho (width:0 + min-width:100% evita que el logo
-     agrande el bloque por su tamaño propio). */
-  .hero-marca {
-    width: fit-content;
-    max-width: 100%;
-  }
-
   .hero-content h1 {
-    margin: 0;
-    line-height: 0;
-  }
-
-  .hero-content h1 :global(img) {
-    width: 0;
-    min-width: 100%;
-    height: auto;
+    font-size: clamp(2rem, 5vw, 3.5rem);
   }
 
   .hero-content h2 {
     margin: 0.75rem 0 0;
-    white-space: nowrap;
     font-size: clamp(1rem, 2vw, 1.35rem);
     color: #fff;
   }

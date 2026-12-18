@@ -230,6 +230,69 @@
         { "archivo": "f4/par-azul-blanco.jpg", "rol": "galeria", "descripcion": "Par colorway azul/blanco" },
         { "archivo": "f4/trasero-negro-blanco.jpg", "rol": "galeria", "descripcion": "Vista trasera colorway negro/blanco" }
       ]
+    },
+    {
+      "id": "classic-custom",
+      "nombre": "Classic",
+      "etiqueta_catalogo": "CLASSIC Custom",
+      "linea": "Classic",
+      "tipo_ajuste": "custom",
+      "gama": "alta",
+      "orden_catalogo": 8,
+      "fotos_de": "classic-semicustom",
+      "specs": {
+        "suela": "Fibra de carbono (interior tejido biaxial), epoxy vacuum system",
+        "capellada": "Microfibra, acolchados TSPS, refuerzos termoplásticos TG2. Cierre final con hebilla",
+        "anclaje_texto": "195 mm / 165 mm",
+        "colores": []
+      },
+      "descripcion": "El modelo Classic custom corresponde al sistema tradicional de botas que se encuentra en el patinaje de velocidad, sumando nuestra calidad y experiencia en botas a molde.",
+      "destacados": [
+        "Posibilidad de personalización de colores"
+      ],
+      "imagenes": []
+    },
+    {
+      "id": "ultra-light-custom",
+      "nombre": "Ultra Light",
+      "etiqueta_catalogo": "ULTRA LIGHT Custom",
+      "linea": "Ultra Light",
+      "tipo_ajuste": "custom",
+      "gama": "alta",
+      "orden_catalogo": 9,
+      "fotos_de": "ultra-light-semicustom",
+      "specs": {
+        "suela": "Fibra de carbono (interior tejido biaxial), epoxy vacuum system, Ultra Light technology",
+        "capellada": "Microfibra, acolchados TSPS, refuerzos termoplásticos TG1 ultra livianos, cierre final con hebilla",
+        "anclaje_texto": "195 mm / 165 mm",
+        "colores": []
+      },
+      "descripcion": "Bota custom ultra liviana. Mediante estructuras en la suela de carbono, se logra alivianar y mejorar la rigidez. Con capellada de diseño y refuerzos ultra livianos. Este sistema logra mejor estabilidad, control y mayor transmisión de empuje. Desde hace años, nuestro sistema Ultra Light está a la vanguardia marcando tendencia en el mercado del patinaje. Por esta razón es elegido por gran cantidad de estrellas patinaje a nivel mundial.",
+      "destacados": [
+        "Posibilidad de personalización de colores"
+      ],
+      "imagenes": []
+    },
+    {
+      "id": "ul-plus-custom",
+      "nombre": "UL+",
+      "etiqueta_catalogo": "UL+ Custom",
+      "linea": "Ultra Light",
+      "tipo_ajuste": "custom",
+      "gama": "alta",
+      "orden_catalogo": 10,
+      "fotos_de": "ultra-light-plus",
+      "specs": {
+        "suela": "Fibra de carbono (interior tejido biaxial), epoxy vacuum system, Ultra Light technology",
+        "capellada": "Microfibra, acolchados TSPS, refuerzos termoplásticos TG1 ultra livianos, cierre final con hebilla",
+        "anclaje_texto": "195 mm / 165 mm",
+        "colores": []
+      },
+      "descripcion": "Bota custom ultra liviana, diseñada con innovadora estructura en la suela de carbono que mejora la rigidez y reduce el peso. Capellada con diseño limpio y moderno, reforzada en lugares estratégicamente ubicados que consiguen una mejor sensación en el ajuste. Logra, en su conjunto, optimizar el control, la estabilidad y el empuje. Desde hace años, nuestro sistema Ultra Light está a la vanguardia marcando tendencia en el mercado del patinaje. Por esta razón es elegido por gran cantidad de estrellas patinaje a nivel mundial.",
+      "destacados": [
+        "Posibilidad de personalización de colores"
+      ],
+      "imagenes": []
     }
   ],
   "glosario_tecnico": {

@@ -24,11 +24,6 @@ import modeloClassic from "../../assets/formularios/estandar-modelo-classic.png"
 import modeloUltraLight from "../../assets/formularios/estandar-modelo-ultralight.png";
 import f4Colores from "../../assets/formularios/estandar-f4-colores.png";
 
-const relatedForms = [
-  { href: "/formulario/sobrehueso-calcaneo", label: "sobrehueso calcáneo" },
-  { href: "/formulario/sobrehueso-escafoides", label: "sobrehueso escafoides" },
-];
-
 const F4_COLORS = [
   "Azules con tapas y talones blancos",
   "Fucsias con tapas y talones blancos",
@@ -45,7 +40,6 @@ const sistema = sistemaPorId("standard")!;
   description="Formulario de toma de medidas para botas estándar — MC Cargo Boots."
   intro={sistema.parrafos}
   formId="form-estandar"
-  relatedForms={relatedForms}
 >
   <Step id="1" title="Datos y medidas">
     <InstructionBlock
@@ -147,7 +141,7 @@ const sistema = sistemaPorId("standard")!;
   </Step>
 
   <Step id="3-f4" title="Colores — F4">
-    <InstructionBlock images={[{ src: f4Colores, alt: "Las 3 combinaciones de color disponibles para F4" }]} paragraphs={[]} />
+    <InstructionBlock images={[{ src: f4Colores, alt: "Combinaciones de color disponibles para F4" }]} paragraphs={[]} />
     <RadioGroup
       name="colores_f4"
       legend="Colores elegidos"

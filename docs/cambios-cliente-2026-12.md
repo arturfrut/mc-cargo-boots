@@ -171,3 +171,15 @@ Cito la oración tal cual está en el docx, qué dudo y qué hice mientras tanto
 14. > "Posibilidad de personalización de colores" (al final de las descripciones de Ultra Light y Classic semi-custom)
 
     Lo puse como un destacado aparte, que ya existía. ¿O va dentro del párrafo? Y el texto del cliente viene en varias líneas; yo lo dejé como un solo párrafo. ¿Quieren los saltos de línea?
+
+---
+
+## 5. Últimos detalles (18/12/2026) — "Últimos detalles página web.docx"
+
+- Logo original (de `technical gallery/logo.png`) en el header; el hero vuelve al texto "MC CARGO BOOTS" (portada intacta).
+- Fichas de Classic / Ultra Light / UL+ **custom** en `catalogo.json` (`tipo_ajuste: "custom"`, `fotos_de` reutiliza fotos del semi-custom).
+- Formularios: wizard se inicializa también en `astro:page-load` (antes no cargaba sin refrescar al navegar con View Transitions); el botón "Enviar" ya no aparece antes de elegir modelo (F4 → colores).
+- Estándar y semi-custom ya no enlazan a los formularios de sobrehueso; las páginas siguen existiendo por link directo (`noindex`).
+- "Completar formulario de medidas" → "Completar formulario".
+- Technical Gallery: 7 fotos del cliente + 3 reels de Instagram embebidos.
+- Envío de mails: el sitio está en Netlify, así que se agregó `netlify/functions/enviar-formulario.mts` (reusa `api/enviar-formulario.ts`) y `netlify.toml`. Requiere `RESEND_API_KEY` en Netlify.
